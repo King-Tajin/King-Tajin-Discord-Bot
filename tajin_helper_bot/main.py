@@ -7,6 +7,7 @@ import aiohttp
 import discord
 from discord.ext import commands, tasks
 
+from heartbeat import Heartbeat
 from tajin_helper_bot.config import Config
 from tajin_helper_bot.utils.cloudflare import CloudflareKV
 from tajin_helper_bot.utils.curseforge import (
@@ -56,9 +57,11 @@ class TajinHelper(commands.Bot):
         self.kv: CloudflareKV | None = None
         self.http_session: aiohttp.ClientSession | None = None
         self._webhook_runner = None
+        self.heartbeat: Heartbeat | None = None
 
     async def setup_hook(self):
-        self.http_session = aiohttp.ClientSession()
+        session = aiohttp.ClientSession()
+        self.http_session = session
         logger.info("Running without proxy")
 
         self.kv = CloudflareKV(session=self.http_session)
@@ -89,7 +92,12 @@ class TajinHelper(commands.Bot):
         self.update_modrinth_stats.start()
         self.check_new_feedback.start()
 
+        self.heartbeat = Heartbeat(self, Config.UPTIME_KUMA_PUSH_URL, "tajin-helper")
+        self.heartbeat.start(session)
+
     async def close(self):
+        if self.heartbeat:
+            await self.heartbeat.stop()
         if self._webhook_runner:
             await self._webhook_runner.cleanup()
         if self.http_session:

@@ -17,6 +17,7 @@ class Config:
     CURSEFORGE_AUTHOR_ID = os.getenv("CURSEFORGE_AUTHOR_ID")
     ORDER_WEBHOOK_SECRET = os.getenv("ORDER_WEBHOOK_SECRET")
     WEBHOOK_PORT = int(os.getenv("WEBHOOK_PORT", 8079))
+    UPTIME_KUMA_PUSH_URL = os.getenv("UPTIME_KUMA_PUSH_URL")
 
     @classmethod
     def validate(cls):

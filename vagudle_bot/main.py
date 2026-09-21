@@ -7,6 +7,7 @@ import aiohttp
 import discord
 from discord.ext import commands, tasks
 
+from heartbeat import Heartbeat
 from vagudle_bot.config import Config
 from vagudle_bot.utils.cloudflare import CloudflareKV, CloudflareD1
 from vagudle_bot.utils.daily_logic import check_and_send_daily_reminders
@@ -42,9 +43,11 @@ class VagudleBot(commands.Bot):
         self.d1: CloudflareD1 | None = None
         self.http_session: aiohttp.ClientSession | None = None
         self._webhook_runner = None
+        self.heartbeat: Heartbeat | None = None
 
     async def setup_hook(self):
-        self.http_session = aiohttp.ClientSession()
+        session = aiohttp.ClientSession()
+        self.http_session = session
 
         self.kv = CloudflareKV(session=self.http_session)
         self.d1 = CloudflareD1(session=self.http_session)
@@ -65,7 +68,12 @@ class VagudleBot(commands.Bot):
         self.cleanup_stale_duels.start()
         self.send_daily_reminders.start()
 
+        self.heartbeat = Heartbeat(self, Config.UPTIME_KUMA_PUSH_URL, "vagudle")
+        self.heartbeat.start(session)
+
     async def close(self):
+        if self.heartbeat:
+            await self.heartbeat.stop()
         if self._webhook_runner:
             await self._webhook_runner.cleanup()
         if self.http_session:

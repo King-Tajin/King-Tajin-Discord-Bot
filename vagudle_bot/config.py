@@ -18,6 +18,7 @@ class Config:
     DAILY_WEBHOOK_SECRET = os.getenv("DAILY_WEBHOOK_SECRET")
     WEBHOOK_PORT = int(os.getenv("VAGUDLE_WEBHOOK_PORT", 8081))
     STATS_CHANNEL_ID = int(os.getenv("VAGUDLE_STATS_CHANNEL_ID", 0)) or None
+    UPTIME_KUMA_PUSH_URL = os.getenv("VAGUDLE_UPTIME_KUMA_PUSH_URL")
 
     _raw_activity_app_id = os.getenv("ACTIVITY_APP_ID")
     ACTIVITY_APP_ID: int | None = (

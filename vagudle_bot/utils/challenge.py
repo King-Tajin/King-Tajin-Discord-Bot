@@ -1,13 +1,19 @@
 import json
 from functools import cache
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, TypedDict
 
 from vagudle_bot.utils.encoding import generate_id, aes_gcm_encode
 
 ChallengeDict = Literal["normal", "hard", "full"]
 
 DICT_ORDER: list[ChallengeDict] = ["normal", "hard", "full"]
+
+
+class DictHints(TypedDict):
+    found_in: Optional[ChallengeDict]
+    easier_than: Optional[ChallengeDict]
+
 
 DICT_LABELS = {
     "normal": "Normal",
@@ -42,24 +48,17 @@ def is_word_in_dict(word: str, dict_type: ChallengeDict) -> bool:
     return w in full_set
 
 
-def get_dict_hints(
-    word: str, selected: ChallengeDict
-) -> dict[str, Optional[ChallengeDict]]:
-    selected_idx = DICT_ORDER.index(selected)
-    in_selected = is_word_in_dict(word, selected)
+def get_dict_hints(word: str, selected: ChallengeDict) -> DictHints:
+    if not is_word_in_dict(word, selected):
+        for candidate in DICT_ORDER:
+            if candidate != selected and is_word_in_dict(word, candidate):
+                return {"found_in": candidate, "easier_than": None}
+        return {"found_in": None, "easier_than": None}
 
-    if not in_selected:
-        found_in = next(
-            (d for d in DICT_ORDER if d != selected and is_word_in_dict(word, d)),
-            None,
-        )
-        return {"found_in": found_in, "easier_than": None}
-
-    easier_than = next(
-        (d for d in DICT_ORDER[:selected_idx] if is_word_in_dict(word, d)),
-        None,
-    )
-    return {"found_in": None, "easier_than": easier_than}
+    for candidate in DICT_ORDER[: DICT_ORDER.index(selected)]:
+        if is_word_in_dict(word, candidate):
+            return {"found_in": None, "easier_than": candidate}
+    return {"found_in": None, "easier_than": None}
 
 
 def encode_challenge(

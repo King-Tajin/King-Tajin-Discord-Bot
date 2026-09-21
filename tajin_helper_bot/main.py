@@ -205,10 +205,10 @@ class TajinHelper(commands.Bot):
                     "update_curseforge_stats: no previous post found, posting initial stats"
                 )
             else:
-                download_diff = stats["total_downloads"] - last_stats.get(
+                download_diff: int = stats["total_downloads"] - last_stats.get(
                     "total_downloads", 0
                 )
-                project_diff = stats["project_count"] - last_stats.get(
+                project_diff: int = stats["project_count"] - last_stats.get(
                     "project_count", 0
                 )
 
@@ -294,13 +294,13 @@ class TajinHelper(commands.Bot):
                     "update_modrinth_stats: no previous post found, posting initial stats"
                 )
             else:
-                download_diff = stats["total_downloads"] - last_stats.get(
+                download_diff: int = stats["total_downloads"] - last_stats.get(
                     "total_downloads", 0
                 )
-                project_diff = stats["project_count"] - last_stats.get(
+                project_diff: int = stats["project_count"] - last_stats.get(
                     "project_count", 0
                 )
-                follower_diff = stats["followers"] - last_stats.get("followers", 0)
+                follower_diff: int = stats["followers"] - last_stats.get("followers", 0)
 
                 if download_diff != 0 or project_diff != 0 or follower_diff != 0:
                     should_post = True

@@ -44,7 +44,7 @@ def generate_duel_id() -> str:
 
 def encode_duel(
     word: str,
-    difficulty: DuelDifficulty,
+    difficulty: str,
     duel_id: str,
     discord_id: str,
     created_at_ms: int | None = None,
@@ -71,7 +71,7 @@ def build_duel_url(base_url: str, encoded: str) -> str:
 
 def create_duel_links(
     word: str,
-    difficulty: DuelDifficulty,
+    difficulty: str,
     player1_discord_id: str,
     player2_discord_id: str,
 ) -> tuple[str, str, str]:

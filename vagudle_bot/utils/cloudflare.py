@@ -116,6 +116,16 @@ class CloudflareKV:
         data = await self.get_value(f"daily_channel:{guild_id}")
         return data.get("channel_id") if data else None
 
+    async def is_guild_welcomed(self, guild_id: str) -> bool:
+        result = await self.get_value(f"guild_welcomed:{guild_id}")
+        return result is not None
+
+    async def mark_guild_welcomed(self, guild_id: str) -> bool:
+        return await self.put_value(
+            f"guild_welcomed:{guild_id}",
+            {"welcomed_at": datetime.now(timezone.utc).isoformat()},
+        )
+
     async def get_daily_progress(self, group_id: str, date: str) -> Optional[Dict]:
         return await self.get_value(f"daily_progress:{group_id}:{date}")
 

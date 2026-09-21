@@ -14,13 +14,13 @@ async def get_last_posted_stats(
     channel: discord.TextChannel,
     bot_user: discord.ClientUser,
     title_prefix: str,
-) -> Optional[dict]:
+) -> Optional[dict[str, int]]:
     async for message in channel.history(limit=200):
         if message.author != bot_user:
             continue
         for embed in message.embeds:
             if embed.title and embed.title.startswith(title_prefix):
-                stats = {}
+                stats: dict[str, int] = {}
                 for field in embed.fields:
                     raw = field.value.replace("**", "").replace(",", "").strip()
                     try:

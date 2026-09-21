@@ -92,6 +92,49 @@ def build_daily_reminder_embed(daily_number: int, date_str: str) -> discord.Embe
     return embed
 
 
+def build_welcome_embed(guild_name: str) -> discord.Embed:
+    embed = discord.Embed(
+        title=f"{VAGUDLE_ICON} Thanks for adding Vagudle to {guild_name}",
+        description=(
+            "Vagudle is a word-guessing game where you paint the clues yourself. "
+            "Two quick steps get your server playing the Daily together."
+        ),
+        color=_VAGUDLE_COLOR,
+    )
+    embed.add_field(
+        name="Step 1: pick a channel",
+        value=(
+            "Run `/vagudle_daily_channel` and choose where daily progress and "
+            "reminders get posted. It needs the Manage Server permission."
+        ),
+        inline=False,
+    )
+    embed.add_field(
+        name="Step 2: play the Daily",
+        value=(
+            "Join a voice channel, open the App Launcher next to the message box, "
+            "and launch Vagudle. Everyone gets the same word today, and the "
+            "difficulty changes with the day of the week."
+        ),
+        inline=False,
+    )
+    embed.add_field(
+        name="What your server gets",
+        value=(
+            "A live progress board that updates as people guess, group win streaks, "
+            "and a reminder with a countdown before the Daily resets at 08:00 UTC."
+        ),
+        inline=False,
+    )
+    embed.add_field(
+        name="More to try",
+        value="`/vagudle_duel` `/vagudle_challenge` `/vagudle_daily_leaderboard`",
+        inline=False,
+    )
+    embed.set_footer(text="You won't get this message again · vagudle.king-tajin.dev")
+    return embed
+
+
 def get_vagudle_embed() -> discord.Embed:
     embed = discord.Embed(
         title=f"{VAGUDLE_ICON} Vagudle",

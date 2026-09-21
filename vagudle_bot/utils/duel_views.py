@@ -158,7 +158,7 @@ class DuelInviteView(discord.ui.View):
         self.player1_id = player1_id
         self.player2_id = player2_id
         self.word = word
-        self.difficulty = difficulty
+        self.difficulty: DuelDifficulty = difficulty
         self.duel_id = duel_id
         self.challenger_name = challenger_name
         self.opponent_name = opponent_name
@@ -399,7 +399,7 @@ class DuelActivityView(discord.ui.View):
         self.player1_id = player1_id
         self.player2_id = player2_id
         self.word = word
-        self.difficulty = difficulty
+        self.difficulty: DuelDifficulty = difficulty
         self.duel_id = duel_id
         self.application_id = application_id
         self.challenger_name = challenger_name

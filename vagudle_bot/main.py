@@ -23,6 +23,7 @@ from vagudle_bot.utils.embeds import (
     get_daily_embed,
 )
 from vagudle_bot.utils.command_sync import sync_preserving_entry_point
+from vagudle_bot.utils.welcome import send_welcome_message
 
 import vagudle_bot.commands.challenge as cmd_challenge
 import vagudle_bot.commands.daily as cmd_daily
@@ -104,7 +105,7 @@ class VagudleBot(commands.Bot):
                 return
 
             kv_data = await self.kv.get_value("vagudle_duels_played")
-            duels_played = int(kv_data.get("count", 0)) if kv_data else 0
+            duels_played: int = int(kv_data.get("count", 0)) if kv_data else 0
 
             last_stats = await get_last_posted_duel_stats(channel, bot_user)
 
@@ -117,7 +118,7 @@ class VagudleBot(commands.Bot):
                     "update_duel_stats: no previous post found, posting initial stats"
                 )
             else:
-                diff = duels_played - last_stats.get("duels_played", 0)
+                diff: int = duels_played - last_stats.get("duels_played", 0)
                 if diff != 0:
                     should_post = True
                     changes.append(f"{fmt_diff(diff, str)} duels played")
@@ -278,6 +279,17 @@ def create_bot() -> VagudleBot:
                 name=Config.STATUS_TEXT or "Vagudle",
             ),
         )
+
+    @bot.event
+    async def on_guild_join(guild: discord.Guild):
+        logger.info(f"on_guild_join: joined guild {guild.id} ({guild.name})")
+        try:
+            await send_welcome_message(bot, guild)
+        except Exception as e:
+            logger.error(
+                f"on_guild_join: welcome message failed for guild {guild.id}: {e}",
+                exc_info=True,
+            )
 
     @bot.event
     async def on_message(message):

@@ -1,10 +1,8 @@
 # Terms of Service for Vagudle Bot
 
-**Last Updated:** June 4, 2026
+**Last Updated:** October 3, 2026
 
 Welcome to **Vagudle Bot**. By interacting with this Bot, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not interact with the Bot.
-
-> Vagudle Bot works alongside **Tajin Helper**. These Terms govern your interactions with Vagudle Bot specifically. For the full terms covering Tajin Helper's commands, features, and game data, please refer to [Tajin Helper's Terms of Service](https://king-tajin.dev).
 
 ---
 
@@ -12,44 +10,69 @@ Welcome to **Vagudle Bot**. By interacting with this Bot, you agree to be bound 
 
 * **Discord Rules:** To interact with Vagudle Bot, you must comply with [Discord's Terms of Service](https://discord.com/terms) and [Community Guidelines](https://discord.com/guidelines).
 * **Age Requirement:** You must meet the minimum age requirement set by Discord in your country to use this Bot.
+* **Privacy:** Your use of the Bot is also governed by the [Privacy Policy](privacy.md), which explains what data the Bot collects and how it is handled.
 
 ---
 
 ## 2. Purpose & Scope
 
-Vagudle Bot is a dedicated Direct Message delivery bot. Its sole function is to send game-related notifications — such as duel results and duel expiry notices — on behalf of Tajin Helper.
+Vagudle Bot provides commands and features for playing Vagudle, a word-guessing game, through Discord. This includes:
 
-* Vagudle Bot does not accept or process commands from users directly.
-* All messages you receive from Vagudle Bot are generated and triggered by Tajin Helper. If you have questions about the content of those messages, please refer to [Tajin Helper's Terms of Service](https://king-tajin.dev).
+* Generating and sharing challenge links (`/vagudle_challenge`)
+* Starting and tracking duels against other users, including via Discord Activities (`/vagudle_duel`, `/vagudle_duel_activity`)
+* Configuring and posting the shared daily word for a server or group (`/vagudle_daily_channel`)
+* Viewing duel and daily leaderboards (`/vagudle_duel_leaderboard`, `/vagudle_daily_leaderboard`)
+* Delivering Direct Message notifications for duel results and duel expiry
+* Posting daily word progress and reminders in a server channel chosen by a server administrator
 
----
-
-## 3. Rules of Conduct & Usage Restrictions
-
-* **No Exploiting:** Attempting to abuse, exploit, or interfere with Vagudle Bot's delivery infrastructure or webhook system in any way is strictly prohibited.
-* **No Impersonation:** You must not attempt to impersonate Vagudle Bot or forge requests to its delivery system.
-* **No Circumvention:** Attempting to bypass, reverse-engineer, or interfere with the Bot's HMAC-secured webhook is prohibited.
+The Bot works together with the Vagudle website. Your use of the website is governed by its own [Terms of Service](https://vagudle.king-tajin.dev/terms).
 
 ---
 
-## 4. Enforcement & Penalties
+## 3. Server Administrators
 
-We reserve the right to protect the integrity of Vagudle Bot and its hosting infrastructure.
+If you add the Bot to a server or configure it with `/vagudle_daily_channel`:
 
-* **Violation Penalties:** If a user is found to be exploiting or otherwise violating these terms, the developer reserves the right to issue a **bot ban**, which will prevent that user from receiving any further messages via Vagudle Bot.
-* **Scope:** A ban applied to Vagudle Bot may also result in a corresponding ban from Tajin Helper at the developer's discretion.
+* You are responsible for choosing a channel where it is appropriate for the Bot to post. Daily progress messages mention players and show whether they won or lost, their number of guesses, and the colour pattern of their guesses.
+* You may remove the Bot from your server at any time.
+* The developer may remove the Bot from any server at any time and for any reason, including violations of these Terms.
 
 ---
 
-## 5. Disclaimers & Limitation of Liability
+## 4. Rules of Conduct & Usage Restrictions
 
-* **DM Delivery:** Vagudle Bot's ability to send you a Direct Message depends on your Discord privacy settings. If you have DMs disabled from non-friends or bot accounts, delivery may fail. In that case, Tajin Helper will attempt to deliver the message directly as a fallback.
-* **"As-Is" Basis:** Vagudle Bot is provided on an "as-is" and "as-available" basis. The developer makes no guarantees regarding continuous availability or uninterrupted message delivery.
+* **No Exploiting:** Attempting to abuse, exploit, or interfere with Vagudle Bot's commands, webhook system, or leaderboard integrity in any way is strictly prohibited.
+* **No Spam or Automation:** You must not spam the Bot's commands or use scripts or automated tools to run them.
+* **No Impersonation:** You must not attempt to impersonate Vagudle Bot or forge requests to its webhook system.
+* **No Circumvention:** Attempting to bypass, reverse-engineer, or interfere with the Bot's secured webhook, or to manipulate duel/daily results outside of normal gameplay, is prohibited.
+* **No Harassment:** You must not use duels, challenges, or other Bot features to harass other users.
+
+---
+
+## 5. Enforcement & Penalties
+
+We reserve the right to protect the integrity of Vagudle Bot, its gameplay data, and its hosting infrastructure.
+
+* **Violation Penalties:** If a user is found to be exploiting or otherwise violating these terms, the developer reserves the right to issue a **bot ban**, which will prevent that user from using Vagudle Bot's commands or receiving further messages from it, and may reset or remove that user's leaderboard data.
+* **Appeals:** If you believe a ban or removal was a mistake, you can appeal through the contact channels in Section 8.
+
+---
+
+## 6. Disclaimers & Limitation of Liability
+
+* **DM Delivery:** Vagudle Bot's ability to send you a Direct Message depends on your Discord privacy settings. If you have DMs disabled from non-friends or bot accounts, delivery may fail.
+* **"As-Is" Basis:** Vagudle Bot is provided on an "as-is" and "as-available" basis. The developer makes no guarantees regarding continuous availability, uninterrupted message delivery, or permanent retention of leaderboard/duel data.
 * **Limitation of Liability:** The developer shall not be held liable for any missed notifications, loss of data, or disruptions arising from the use of or inability to use this Bot.
 
 ---
 
-## 6. Contact, Feedback & Support
+## 7. Changes to These Terms
+
+We may update these Terms from time to time. The "Last Updated" date at the top shows when they last changed, and continued use of the Bot after a change means you accept the updated Terms.
+
+---
+
+## 8. Contact, Feedback & Support
 
 For support, bug reports, or appeals, please use our official channels:
 

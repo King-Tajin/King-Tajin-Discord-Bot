@@ -86,12 +86,12 @@ Duel stat summaries are also posted to the stats channel every Monday and Friday
 * Cloudflare KV · Cloudflare D1 · Cloudflare Tunnel
 
 ---
-## Legal and Compliance
+## Legal and Compliance for Vagudle Bot
 
 To ensure complete transparency with users and align with Discord's Developer Policy, please review the official policy documents:
 
-* [Privacy Policy](privacy.md) – Information regarding data logging, DM interactions, and data security.
-* [Terms of Service](terms.md) – Rules regarding command usage, anti-spam guidelines, and the bot-ban policy.
+* [Privacy Policy](vagudle_bot/privacy.md) – Information regarding data logging, DM interactions, and data security.
+* [Terms of Service](vagudle_bot/terms.md) – Rules regarding command usage, anti-spam guidelines, and the bot-ban policy.
 
 ---
 

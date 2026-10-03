@@ -1,11 +1,9 @@
 import json
-import random
 import time
-from functools import cache
-from pathlib import Path
 from typing import Literal
 
 from vagudle_bot.utils.encoding import generate_id, aes_gcm_encode
+from vagudle_bot.utils.word_lists import random_word
 
 DuelDifficulty = Literal["normal", "hard"]
 
@@ -19,23 +17,10 @@ DIFFICULTY_CONFIG: dict[str, dict] = {
     "hard": {"guesses": 9, "dict": "hard"},
 }
 
-_WORDS_DIR = Path(__file__).parent
-
-
-@cache
-def _load_word_lists() -> tuple[list[str], list[str]]:
-    normal = json.loads((_WORDS_DIR / "words_normal.json").read_text())
-    hard = json.loads((_WORDS_DIR / "words_hard.json").read_text())
-    return normal, hard
-
 
 def get_random_word(difficulty: DuelDifficulty, length: int) -> str | None:
-    normal_words, hard_words = _load_word_lists()
-    pool = normal_words if difficulty == "normal" else hard_words
-    filtered = [w for w in pool if len(w) == length]
-    if not filtered:
-        return None
-    return random.choice(filtered).upper()
+    word = random_word(difficulty, length)
+    return word.upper() if word else None
 
 
 def generate_duel_id() -> str:

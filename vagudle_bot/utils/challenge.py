@@ -1,9 +1,8 @@
 import json
-from functools import cache
-from pathlib import Path
 from typing import Literal, Optional, TypedDict
 
 from vagudle_bot.utils.encoding import generate_id, aes_gcm_encode
+from vagudle_bot.utils.word_lists import contains
 
 ChallengeDict = Literal["normal", "hard", "full"]
 
@@ -27,25 +26,9 @@ DICT_DESCRIPTIONS = {
     "full": "Full Scrabble dictionary",
 }
 
-_WORDS_DIR = Path(__file__).parent
-
-
-@cache
-def _load_sets() -> tuple[set[str], set[str], set[str]]:
-    normal = set(json.loads((_WORDS_DIR / "words_normal.json").read_text()))
-    hard = set(json.loads((_WORDS_DIR / "words_hard.json").read_text()))
-    full = set(json.loads((_WORDS_DIR / "words_full.json").read_text()))
-    return normal, hard, full
-
 
 def is_word_in_dict(word: str, dict_type: ChallengeDict) -> bool:
-    normal_set, hard_set, full_set = _load_sets()
-    w = word.lower()
-    if dict_type == "normal":
-        return w in normal_set
-    if dict_type == "hard":
-        return w in hard_set
-    return w in full_set
+    return contains(dict_type, word)
 
 
 def get_dict_hints(word: str, selected: ChallengeDict) -> DictHints:

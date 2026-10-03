@@ -33,3 +33,4 @@ Thumbs.db
 /pi-stats/.wrangler/
 /.wrangler/
 /vagudle_bot/.wrangler/
+/vagudle_bot/.word_cache/

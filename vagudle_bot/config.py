@@ -12,6 +12,9 @@ class Config:
     CLOUDFLARE_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
     CLOUDFLARE_D1_DATABASE_ID = os.getenv("CLOUDFLARE_D1_DATABASE_ID")
     VAGUDLE_URL = "https://vagudle.king-tajin.dev"
+    WORDS_BASE_URL = (
+        "https://raw.githubusercontent.com/King-Tajin/Vagudle/main/src/constants"
+    )
     CHALLENGE_KEY = os.getenv("CHALLENGE_KEY", "test")
     DAILY_EPOCH_DATE = os.getenv("DAILY_EPOCH_DATE", "2026-07-27")
     DUEL_WEBHOOK_SECRET = os.getenv("DUEL_WEBHOOK_SECRET")

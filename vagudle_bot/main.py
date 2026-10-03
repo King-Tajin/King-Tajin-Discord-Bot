@@ -24,6 +24,7 @@ from vagudle_bot.utils.embeds import (
 )
 from vagudle_bot.utils.command_sync import sync_preserving_entry_point
 from vagudle_bot.utils.welcome import send_welcome_message
+from vagudle_bot.utils.word_lists import load_word_lists
 
 import vagudle_bot.commands.challenge as cmd_challenge
 import vagudle_bot.commands.daily as cmd_daily
@@ -53,6 +54,8 @@ class VagudleBot(commands.Bot):
         self.kv = CloudflareKV(session=self.http_session)
         self.d1 = CloudflareD1(session=self.http_session)
 
+        await load_word_lists(session)
+
         self._webhook_runner = await start_webhook_server(self)
 
         cmd_challenge.setup(self)
@@ -68,6 +71,7 @@ class VagudleBot(commands.Bot):
         self.update_duel_stats.start()
         self.cleanup_stale_duels.start()
         self.send_daily_reminders.start()
+        self.refresh_word_lists.start()
 
         self.heartbeat = Heartbeat(self, Config.UPTIME_KUMA_PUSH_URL, "vagudle")
         self.heartbeat.start(session)
@@ -259,6 +263,23 @@ class VagudleBot(commands.Bot):
 
     @send_daily_reminders.before_loop
     async def before_send_daily_reminders(self):
+        await self.wait_until_ready()
+
+    @tasks.loop(time=time(hour=1, minute=30))
+    async def refresh_word_lists(self):
+        logger.info("refresh_word_lists: task fired")
+        session = self.http_session
+        if session is None:
+            logger.error("refresh_word_lists: http session is not available")
+            return
+        try:
+            source = await load_word_lists(session)
+            logger.info(f"refresh_word_lists: source={source}")
+        except Exception as e:
+            logger.error(f"refresh_word_lists task error: {e}", exc_info=True)
+
+    @refresh_word_lists.before_loop
+    async def before_refresh_word_lists(self):
         await self.wait_until_ready()
 
 

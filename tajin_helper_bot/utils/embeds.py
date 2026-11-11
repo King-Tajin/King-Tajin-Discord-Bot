@@ -1,6 +1,27 @@
 import discord
 from datetime import datetime, timezone
 
+EMBED_DESCRIPTION_LIMIT = 4000
+FIELD_VALUE_LIMIT = 1000
+
+
+def _text(value, default: str = "unknown", limit: int = 100) -> str:
+    if value is None or value == "":
+        return default
+    text = str(value).replace("`", "'").replace("\n", " ").strip()
+    if not text:
+        return default
+    return text[:limit]
+
+
+def _parse_dt(value) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
 
 def create_feedback_embed(feedback: dict) -> discord.Embed:
     sentiment = feedback.get("sentiment", "unknown")
@@ -80,30 +101,27 @@ def create_feedback_list_embed(feedbacks: list) -> discord.Embed:
         return embed
 
     feedbacks_sorted = sorted(
-        feedbacks, key=lambda x: x.get("submittedAt", ""), reverse=True
+        feedbacks, key=lambda x: str(x.get("submittedAt", "")), reverse=True
     )
 
-    entries = []
+    shown = []
+    length = 0
     for feedback in feedbacks_sorted:
-        feedback_id = feedback.get("id", "unknown")
-        submitted_at = feedback.get("submittedAt", "")
-        completed = feedback.get("completed", False)
+        feedback_id = _text(feedback.get("id"), limit=60)
+        dt = _parse_dt(feedback.get("submittedAt"))
+        date_str = dt.strftime("%Y-%m-%d") if dt else "Unknown"
+        status = "✅" if feedback.get("completed") is True else "⭕"
+        line = f"{status} `{feedback_id}` - {date_str}"
 
-        try:
-            dt = datetime.fromisoformat(submitted_at.replace("Z", "+00:00"))
-            date_str = dt.strftime("%Y-%m-%d")
-        except (ValueError, AttributeError):
-            date_str = "Unknown"
+        if length + len(line) + 1 > EMBED_DESCRIPTION_LIMIT - 60:
+            break
+        shown.append(line)
+        length += len(line) + 1
 
-        status = "✅" if completed else "⭕"
-        entries.append(f"{status} `{feedback_id}` - {date_str}")
-
-    description = "\n".join(entries)
-
-    if len(description) > 4000:
-        entries_truncated = entries[:50]
-        description = "\n".join(entries_truncated)
-        description += f"\n\n... and {len(feedbacks) - 50} more entries"
+    description = "\n".join(shown)
+    remaining = len(feedbacks_sorted) - len(shown)
+    if remaining > 0:
+        description += f"\n\n... and {remaining} more entries"
 
     embed.description = description
     embed.set_footer(
@@ -125,23 +143,31 @@ def create_new_feedback_embed(feedbacks: list) -> discord.Embed:
     sentiment_icons = {"positive": "🟢", "negative": "🔴", "neutral": "🟡"}
 
     lines = []
+    length = 0
     for f in feedbacks:
-        fid = f.get("id", "unknown")
-        sentiment = f.get("sentiment", "neutral")
-        category = f.get("category", "uncategorized")
-        message = f.get("message", "")
+        fid = _text(f.get("id"), limit=60)
+        sentiment = _text(f.get("sentiment"), "neutral", 20).lower()
+        category = _text(f.get("category"), "uncategorized", 40)
+        message = _text(f.get("message"), "", 500)
         preview = (message[:60] + "…") if len(message) > 60 else message
         icon = sentiment_icons.get(sentiment, "⚪")
 
-        try:
-            dt = datetime.fromisoformat(f.get("submittedAt", "").replace("Z", "+00:00"))
-            time_str = dt.strftime("%H:%M UTC")
-        except (ValueError, AttributeError):
-            time_str = "??:??"
+        dt = _parse_dt(f.get("submittedAt"))
+        time_str = dt.strftime("%H:%M UTC") if dt else "??:??"
 
-        lines.append(f"{icon} `{fid}` · {category.title()} · {time_str}\n> {preview}")
+        line = f"{icon} `{fid}` · {category.title()} · {time_str}\n> {preview}"
 
-    embed.description = "\n\n".join(lines)
+        if length + len(line) + 2 > EMBED_DESCRIPTION_LIMIT - 60:
+            break
+        lines.append(line)
+        length += len(line) + 2
+
+    description = "\n\n".join(lines)
+    remaining = count - len(lines)
+    if remaining > 0:
+        description += f"\n\n... and {remaining} more entries, use /list_feedback"
+
+    embed.description = description
     embed.set_footer(text="Use /view_feedback <id> for full details")
 
     return embed
@@ -153,10 +179,10 @@ def create_stats_embed(feedbacks: list) -> discord.Embed:
     categories = {}
 
     for f in feedbacks:
-        sent = f.get("sentiment", "neutral")
+        sent = _text(f.get("sentiment"), "neutral", 20).lower()
         sentiments[sent] = sentiments.get(sent, 0) + 1
 
-        cat = f.get("category", "uncategorized")
+        cat = _text(f.get("category"), "uncategorized", 40).lower()
         categories[cat] = categories.get(cat, 0) + 1
 
     embed = discord.Embed(
@@ -167,18 +193,27 @@ def create_stats_embed(feedbacks: list) -> discord.Embed:
 
     embed.add_field(name="Total Feedback", value=f"**{total}**", inline=False)
 
+    top_sentiments = sorted(
+        ((k, v) for k, v in sentiments.items() if v > 0),
+        key=lambda x: x[1],
+        reverse=True,
+    )[:5]
     sentiment_text = "\n".join(
-        [
-            f"{k.title()}: **{v}** ({v / total * 100:.1f}%)"
-            for k, v in sentiments.items()
-            if v > 0
-        ]
+        f"{k.title()}: **{v}** ({v / total * 100:.1f}%)" for k, v in top_sentiments
     )
-    embed.add_field(name="Sentiments", value=sentiment_text, inline=False)
+    embed.add_field(
+        name="Sentiments",
+        value=sentiment_text[:FIELD_VALUE_LIMIT] or "None",
+        inline=False,
+    )
 
     top_categories = sorted(categories.items(), key=lambda x: x[1], reverse=True)[:5]
-    category_text = "\n".join([f"{k.title()}: **{v}**" for k, v in top_categories])
-    embed.add_field(name="Top Categories", value=category_text, inline=False)
+    category_text = "\n".join(f"{k.title()}: **{v}**" for k, v in top_categories)
+    embed.add_field(
+        name="Top Categories",
+        value=category_text[:FIELD_VALUE_LIMIT] or "None",
+        inline=False,
+    )
 
     return embed
 

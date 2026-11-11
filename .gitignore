@@ -34,3 +34,4 @@ Thumbs.db
 /.wrangler/
 /vagudle_bot/.wrangler/
 /vagudle_bot/.word_cache/
+/manage_guilds.py

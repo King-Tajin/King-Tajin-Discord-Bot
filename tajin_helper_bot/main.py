@@ -135,9 +135,9 @@ class TajinHelper(commands.Bot):
                 )
 
             new_feedbacks = await self.kv.get_new_feedbacks_since(since)
-            await self.kv.store_last_feedback_check(now)
 
             if not new_feedbacks:
+                await self.kv.store_last_feedback_check(now)
                 logger.info("check_new_feedback: no new feedback since last check")
                 return
 
@@ -145,12 +145,13 @@ class TajinHelper(commands.Bot):
             role_mention = f"<@&{Config.SUPPORT_ROLE_ID}>"
 
             await channel.send(content=role_mention, embed=embed)
+            await self.kv.store_last_feedback_check(now)
             logger.info(
                 f"check_new_feedback: posted {len(new_feedbacks)} new entries to #{channel.name}"
             )
 
         except Exception as e:
-            logger.error(f"check_new_feedback task error: {e}")
+            logger.exception(f"check_new_feedback task error: {e}")
 
     @check_new_feedback.before_loop
     async def before_check_new_feedback(self):

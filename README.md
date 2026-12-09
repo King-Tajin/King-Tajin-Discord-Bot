@@ -72,7 +72,7 @@ Duel stat summaries are also posted to the stats channel every Monday and Friday
 
 ## Other Features
 
-**Mod stat tracking** — Polls CurseForge and Modrinth every six hours and posts to a stats channel only when downloads, project count, or followers have changed. CurseForge follower counts are scraped via Playwright since they aren't in the API.
+**Mod stat tracking** — Polls CurseForge, Modrinth, and Thunderstore every six hours and posts to a stats channel only when downloads, project count, followers, or likes have changed. CurseForge follower counts are scraped via Playwright since they aren't in the API.
 
 **Feedback pipeline** — Reads entries submitted via king-tajin.dev/feedback from Cloudflare KV, checks every two hours for new submissions, and pings the support role. Slash commands cover viewing, filtering, tagging, and marking entries complete.
 

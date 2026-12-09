@@ -288,3 +288,27 @@ def create_modrinth_embed(stats: dict) -> discord.Embed:
     embed.set_footer(text="Data from Modrinth API")
 
     return embed
+
+
+def create_thunderstore_embed(stats: dict) -> discord.Embed:
+    from tajin_helper_bot.utils.thunderstore import format_number
+
+    embed = discord.Embed(
+        title=f"Thunderstore Stats - {stats['username']}",
+        color=discord.Color.from_rgb(35, 255, 176),
+        url=stats["profile_url"],
+        timestamp=datetime.now(timezone.utc),
+    )
+
+    embed.add_field(
+        name="Likes", value=f"**{format_number(stats['likes'])}**", inline=True
+    )
+    embed.add_field(name="Projects", value=f"**{stats['project_count']}**", inline=True)
+    embed.add_field(
+        name="Total Downloads",
+        value=f"**{format_number(stats['total_downloads'])}**",
+        inline=True,
+    )
+    embed.set_footer(text="Data from Thunderstore API")
+
+    return embed

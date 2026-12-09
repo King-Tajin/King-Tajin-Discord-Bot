@@ -18,13 +18,22 @@ from tajin_helper_bot.utils.modrinth import (
     get_modrinth_stats,
     format_number as mr_format,
 )
+from tajin_helper_bot.utils.thunderstore import (
+    get_thunderstore_stats,
+    format_number as ts_format,
+)
 from tajin_helper_bot.utils.embeds import (
     create_curseforge_embed,
     create_modrinth_embed,
+    create_thunderstore_embed,
     create_new_feedback_embed,
 )
 from tajin_helper_bot.utils.order_webhook import start_webhook_server
-from tajin_helper_bot.utils.stats_helpers import fmt_diff, get_last_posted_stats
+from tajin_helper_bot.utils.stats_helpers import (
+    fmt_diff,
+    get_last_posted_stats,
+    TS_STATS_TITLE,
+)
 from tajin_helper_bot.utils.dm_responses import (
     analyze_message,
     get_text_response,
@@ -90,6 +99,7 @@ class TajinHelper(commands.Bot):
 
         self.update_curseforge_stats.start()
         self.update_modrinth_stats.start()
+        self.update_thunderstore_stats.start()
         self.check_new_feedback.start()
 
         self.heartbeat = Heartbeat(self, Config.UPTIME_KUMA_PUSH_URL, "tajin-helper")
@@ -348,6 +358,96 @@ class TajinHelper(commands.Bot):
 
     @update_modrinth_stats.before_loop
     async def before_update_modrinth_stats(self):
+        await self.wait_until_ready()
+
+    @tasks.loop(time=[time(hour=h, minute=25) for h in [2, 8, 14, 20]])
+    async def update_thunderstore_stats(self):
+        logger.info("update_thunderstore_stats: task fired")
+        try:
+            stats = await get_thunderstore_stats()
+
+            if not stats or not Config.STATS_CHANNEL_ID:
+                logger.warning(
+                    "update_thunderstore_stats: no stats or STATS_CHANNEL_ID not configured"
+                )
+                return
+
+            channel_id = int(Config.STATS_CHANNEL_ID)
+            channel = self.get_channel(channel_id)
+            if not isinstance(channel, discord.TextChannel):
+                logger.error(
+                    f"update_thunderstore_stats: channel {channel_id} not found or not a text channel"
+                )
+                return
+
+            bot_user = self.user
+            if not bot_user:
+                return
+
+            last_stats = await get_last_posted_stats(channel, bot_user, TS_STATS_TITLE)
+
+            should_post = False
+            changes = []
+
+            if last_stats is None:
+                should_post = True
+                logger.info(
+                    "update_thunderstore_stats: no previous post found, posting initial stats"
+                )
+            else:
+                download_diff: int = stats["total_downloads"] - last_stats.get(
+                    "total_downloads", 0
+                )
+                project_diff: int = stats["project_count"] - last_stats.get(
+                    "project_count", 0
+                )
+                like_diff: int = stats["likes"] - last_stats.get("likes", 0)
+
+                if download_diff != 0 or project_diff != 0 or like_diff != 0:
+                    should_post = True
+
+                if download_diff != 0:
+                    changes.append(f"{fmt_diff(download_diff, ts_format)} downloads")
+                if project_diff != 0:
+                    changes.append(f"{fmt_diff(project_diff, ts_format)} projects")
+                if like_diff != 0:
+                    changes.append(f"{fmt_diff(like_diff, ts_format)} likes")
+
+                logger.info(
+                    f"update_thunderstore_stats: download_diff={download_diff:+,} project_diff={project_diff:+} like_diff={like_diff:+}"
+                )
+
+            if not should_post:
+                logger.info("update_thunderstore_stats: no changes, skipping post")
+                return
+
+            try:
+                embed = create_thunderstore_embed(stats)
+                embed.title = TS_STATS_TITLE
+                if changes:
+                    embed.description = "Changes: " + ", ".join(changes)
+
+                message = await channel.send(embed=embed)
+                if hasattr(channel, "is_news") and channel.is_news():
+                    try:
+                        await message.publish()
+                    except discord.HTTPException as e:
+                        logger.error(
+                            f"update_thunderstore_stats: failed to publish message: {e}"
+                        )
+
+                logger.info(f"update_thunderstore_stats: posted to #{channel.name}")
+            except discord.Forbidden:
+                logger.error(
+                    f"update_thunderstore_stats: no permission to post in #{channel.name}"
+                )
+            except discord.HTTPException as e:
+                logger.error(f"update_thunderstore_stats: HTTP error posting: {e}")
+        except Exception as e:
+            logger.error(f"update_thunderstore_stats task error: {e}")
+
+    @update_thunderstore_stats.before_loop
+    async def before_update_thunderstore_stats(self):
         await self.wait_until_ready()
 
 

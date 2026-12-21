@@ -4,23 +4,27 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-async def get_modrinth_stats(username):
-    base_url = "https://api.modrinth.com/v2"
+MODRINTH_ORGANIZATION = "yellow-skipper-games"
+
+
+async def get_modrinth_stats(organization=MODRINTH_ORGANIZATION):
+    base_url = "https://api.modrinth.com/v3"
+    headers = {"User-Agent": "King-Tajin/King-Tajin-Discord-Bot"}
 
     try:
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(headers=headers) as session:
             async with session.get(
-                f"{base_url}/user/{username}", timeout=aiohttp.ClientTimeout(total=30)
+                f"{base_url}/organization/{organization}",
+                timeout=aiohttp.ClientTimeout(total=30)
             ) as response:
                 if response.status != 200:
                     logger.error(f"Modrinth API returned status {response.status}")
                     return None
 
-                user_data = await response.json()
-                user_id = user_data["id"]
+                organization_data = await response.json()
 
             async with session.get(
-                f"{base_url}/user/{user_id}/projects",
+                f"{base_url}/organization/{organization}/projects",
                 timeout=aiohttp.ClientTimeout(total=30),
             ) as response:
                 if response.status != 200:
@@ -37,9 +41,9 @@ async def get_modrinth_stats(username):
             mods = sorted(
                 [
                     {
-                        "name": project.get("title", "Unknown"),
+                        "name": project.get("name", "Unknown"),
                         "downloads": project.get("downloads", 0),
-                        "url": f"https://modrinth.com/project/{project.get('slug', project.get('id', ''))}",
+                        "url": f"https://modrinth.com/project/{project.get('slug') or project.get('id', '')}",
                     }
                     for project in projects
                 ],
@@ -48,7 +52,8 @@ async def get_modrinth_stats(username):
             )
 
             stats = {
-                "username": username,
+                "username": organization,
+                "name": organization_data.get("name", organization),
                 "followers": total_followers,
                 "project_count": len(projects),
                 "total_downloads": total_downloads,
@@ -56,7 +61,7 @@ async def get_modrinth_stats(username):
             }
 
             logger.info(
-                f"Modrinth stats for {username}: Projects={stats['project_count']}, Downloads={stats['total_downloads']}, Followers={stats['followers']}"
+                f"Modrinth stats for {organization}: Projects={stats['project_count']}, Downloads={stats['total_downloads']}, Followers={stats['followers']}"
             )
             return stats
 

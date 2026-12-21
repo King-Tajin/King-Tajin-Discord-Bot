@@ -270,9 +270,9 @@ def create_modrinth_embed(stats: dict) -> discord.Embed:
     from tajin_helper_bot.utils.modrinth import format_number
 
     embed = discord.Embed(
-        title=f"Modrinth Stats - {stats['username']}",
+        title=f"Modrinth Stats - {stats['name']}",
         color=discord.Color.from_rgb(30, 175, 115),
-        url=f"https://modrinth.com/user/{stats['username']}",
+        url=f"https://modrinth.com/organization/{stats['username']}",
         timestamp=datetime.now(timezone.utc),
     )
 

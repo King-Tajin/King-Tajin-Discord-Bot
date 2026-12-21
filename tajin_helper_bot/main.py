@@ -272,7 +272,7 @@ class TajinHelper(commands.Bot):
     async def update_modrinth_stats(self):
         logger.info("update_modrinth_stats: task fired")
         try:
-            stats = await get_modrinth_stats("King_Tajin")
+            stats = await get_modrinth_stats()
 
             if not stats or not Config.STATS_CHANNEL_ID:
                 logger.warning(

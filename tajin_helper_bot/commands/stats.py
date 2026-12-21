@@ -51,7 +51,7 @@ def setup(bot: TajinHelper) -> None:
             )
 
     @bot.tree.command(
-        name="modrinth_stats", description="Get Modrinth statistics for King_Tajin"
+        name="modrinth_stats", description="Get Modrinth statistics for Yellow Skipper Games"
     )
     async def modrinth_stats(interaction: discord.Interaction):
         logger.info(
@@ -61,7 +61,7 @@ def setup(bot: TajinHelper) -> None:
             return
         if not interaction.response.is_done():
             await interaction.response.defer()
-        stats = await get_modrinth_stats("King_Tajin")
+        stats = await get_modrinth_stats()
         if stats:
             embed = create_modrinth_embed(stats)
             await interaction.followup.send(embed=embed)
@@ -140,7 +140,7 @@ def setup(bot: TajinHelper) -> None:
             await interaction.followup.send("STATS_CHANNEL_ID not configured.")
             return
 
-        stats = await get_modrinth_stats("King_Tajin")
+        stats = await get_modrinth_stats()
         if not stats:
             await interaction.followup.send("Failed to retrieve Modrinth stats.")
             return
